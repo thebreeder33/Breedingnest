@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KATO — Recruitment Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230c0b09'/%3E%3Cpolygon points='32,8 44,28 52,28 38,40 43,56 32,46 21,56 26,40 12,28 20,28' fill='none' stroke='%238a9b6e' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%238a9b6e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0c0b09; --accent: #8a9b6e; --accent-dim: rgba(138,155,110,0.18);
+      --accent-faint: rgba(138,155,110,0.07); --muted: #7a7d68;
+      --text: #e2dfe0; --text-soft: #b5b8a4; --border: rgba(138,155,110,0.14);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.7; overflow-x: hidden; }
+    #constellation-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    section { position: relative; z-index: 1; }
+
+    /* NAV */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw; height: 68px;
+      background: rgba(12,11,9,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); transition: background 0.3s;
+    }
+    #navbar.scrolled { background: rgba(12,11,9,0.93); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon { width: 32px; height: 32px; flex-shrink: 0; }
+    .nav-logo-name { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--accent); letter-spacing: 0.18em; text-transform: uppercase; line-height: 1; }
+    .nav-logo-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.72rem; letter-spacing: 0.22em; color: var(--muted); margin-top: 2px; }
+    .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+    .nav-links a { font-size: 0.78rem; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-soft); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta { color: var(--accent) !important; border: 1px solid var(--border); padding: 7px 18px; border-radius: 2px; transition: background 0.2s !important; }
+    .nav-cta:hover { background: var(--accent-dim) !important; }
+    @media (max-width: 720px) { .nav-links { display: none; } }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 120px 6vw 80px;
+      background: linear-gradient(to bottom, rgba(12,11,9,0.62) 0%, rgba(12,11,9,0.82) 60%, var(--bg) 100%), url('hero.jpg') center/cover no-repeat;
+    }
+    .hero-eyebrow { font-size: 0.7rem; letter-spacing: 0.32em; text-transform: uppercase; color: #fff; margin-bottom: 1.8rem; opacity: 0.9; }
+    .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3.2rem, 8vw, 7.2rem); font-weight: 700; line-height: 1.05; color: var(--text); margin-bottom: 1.4rem; }
+    .hero-title em { font-style: italic; color: var(--accent); }
+    .hero-quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.15rem, 2.2vw, 1.55rem); font-weight: 300; color: var(--text-soft); max-width: 660px; margin: 0 auto 2.8rem; line-height: 1.65; }
+    .hero-sub { font-size: 0.82rem; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 3rem; }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; }
+    .free-ribbon { margin-top: 3rem; display: inline-block; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.95rem; color: var(--accent); border: 1px solid var(--border); padding: 8px 22px; border-radius: 2px; background: rgba(138,155,110,0.05); }
+
+    /* BUTTONS */
+    .btn-primary, .btn-ghost { display: inline-block; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; padding: 14px 34px; border-radius: 2px; cursor: pointer; text-decoration: none; transition: opacity 0.2s, transform 0.2s, background 0.2s; }
+    .btn-primary { color: var(--bg); background: var(--accent); border: none; }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-ghost { color: var(--accent); background: transparent; border: 1px solid var(--border); font-weight: 400; }
+    .btn-ghost:hover { background: var(--accent-dim); transform: translateY(-1px); }
+
+    /* ORNAMENT */
+    .ornament { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 3.5rem 5vw; position: relative; z-index: 1; }
+    .ornament::before, .ornament::after { content: ''; flex: 1; height: 1px; opacity: 0.3; }
+    .ornament::before { background: linear-gradient(to right, transparent, var(--accent)); }
+    .ornament::after  { background: linear-gradient(to left,  transparent, var(--accent)); }
+    .ornament-sym { font-size: 0.6rem; color: var(--accent); letter-spacing: 0.5em; opacity: 0.7; }
+
+    /* SHARED */
+    .section-inner { max-width: 1140px; margin: 0 auto; padding: 4rem 5vw 6rem; }
+    .section-label { font-size: 0.68rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--accent); opacity: 0.75; margin-bottom: 1rem; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 500; line-height: 1.15; color: var(--text); margin-bottom: 1.2rem; }
+    .section-lead { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.1rem, 1.8vw, 1.35rem); font-weight: 300; color: var(--text-soft); max-width: 680px; line-height: 1.65; margin-bottom: 3.5rem; }
+
+    /* SERVICES */
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.5px; border: 1px solid var(--border); }
+    .service-card { padding: 2.4rem 2rem; border: 1px solid var(--border); background: rgba(138,155,110,0.025); transition: background 0.25s; }
+    .service-card:hover { background: var(--accent-faint); }
+    .service-icon { font-size: 1.5rem; margin-bottom: 1.2rem; line-height: 1; }
+    .service-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 500; color: var(--text); margin-bottom: 0.8rem; }
+    .service-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.75; }
+
+    /* PROBLEMS */
+    #problems { background: rgba(138,155,110,0.03); }
+    .problems-split { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    @media (max-width: 768px) { .problems-split { grid-template-columns: 1fr; gap: 3rem; } }
+    .problem-list { list-style: none; display: flex; flex-direction: column; gap: 1.6rem; }
+    .problem-item { display: flex; gap: 1rem; align-items: flex-start; }
+    .problem-marker { flex-shrink: 0; width: 1px; min-height: 44px; background: var(--accent); opacity: 0.35; margin-top: 4px; }
+    .problem-text strong { display: block; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.04em; color: var(--text); margin-bottom: 0.3rem; }
+    .problem-text p { font-size: 0.84rem; color: var(--muted); line-height: 1.7; }
+    .solution-block { padding: 2.4rem; border: 1px solid var(--border); background: rgba(138,155,110,0.04); }
+    .solution-block blockquote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.32rem; font-weight: 300; color: var(--text-soft); line-height: 1.6; margin-bottom: 1.6rem; padding-left: 1.2rem; border-left: 2px solid var(--accent); }
+    .solution-block p { font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+    .solution-block p + p { margin-top: 1rem; }
+
+    /* JOBS */
+    #jobs-list { display: flex; flex-direction: column; gap: 1px; }
+    .job-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; padding: 2rem 2.2rem; border: 1px solid var(--border); background: rgba(138,155,110,0.025); transition: background 0.22s; flex-wrap: wrap; }
+    .job-card:hover { background: var(--accent-faint); }
+    .job-meta { flex: 1; min-width: 200px; }
+    .job-title { font-family: 'Playfair Display', serif; font-size: 1.22rem; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; }
+    .job-tags { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .job-tag { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--border); padding: 3px 10px; border-radius: 1px; }
+    .job-tag.muted { color: var(--muted); }
+    .job-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.75; }
+    .job-desc ul { list-style: none; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    .job-desc ul li::before { content: '— '; color: var(--accent); opacity: 0.55; }
+    .job-apply { flex-shrink: 0; align-self: center; }
+    .jobs-disclaimer { margin-top: 2rem; padding: 1.2rem 1.6rem; border: 1px solid rgba(138,155,110,0.1); background: rgba(138,155,110,0.03); }
+    .jobs-disclaimer p { font-size: 0.76rem; color: var(--muted); line-height: 1.75; opacity: 0.85; }
+    .jobs-disclaimer strong { font-weight: 500; color: var(--text-soft); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.68rem; }
+
+    /* ABOUT */
+    #about { background: rgba(138,155,110,0.02); }
+    .about-body p { font-size: 0.92rem; color: var(--text-soft); line-height: 1.85; margin-bottom: 1.2rem; }
+    .about-body p:last-child { margin-bottom: 0; }
+
+    /* CONTACT */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 5rem; align-items: start; }
+    @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; gap: 3rem; } }
+    .contact-info p { font-size: 0.88rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.4rem; }
+    .contact-note { font-size: 0.78rem; color: var(--muted); line-height: 1.75; padding: 1rem 1.2rem; border-left: 2px solid rgba(138,155,110,0.25); background: rgba(138,155,110,0.03); margin-top: 1.6rem; }
+    .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+    .field-group { display: flex; flex-direction: column; gap: 0.45rem; }
+    .field-group label { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    .field-group input, .field-group textarea { background: rgba(138,155,110,0.04); border: 1px solid var(--border); border-radius: 2px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 300; padding: 12px 14px; outline: none; transition: border-color 0.2s, background 0.2s; width: 100%; }
+    .field-group input:focus, .field-group textarea:focus { border-color: rgba(138,155,110,0.45); background: rgba(138,155,110,0.07); }
+    .field-group input::placeholder, .field-group textarea::placeholder { color: var(--muted); opacity: 0.55; }
+    .field-group textarea { resize: vertical; min-height: 130px; }
+    #form-submit { align-self: flex-start; margin-top: 0.4rem; }
+    #form-msg { font-size: 0.84rem; padding: 12px 16px; border-radius: 2px; display: none; }
+    #form-msg.success { display: block; color: #a8c89e; background: rgba(168,200,158,0.08); border: 1px solid rgba(168,200,158,0.2); }
+    #form-msg.error   { display: block; color: #d4968a;  background: rgba(212,150,138,0.08); border: 1px solid rgba(212,150,138,0.2); }
+
+    /* FOOTER */
+    footer { position: relative; z-index: 1; padding: 2.2rem 5vw; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+    .footer-copy { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="constellation-canvas"></canvas>
+
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">
+      <svg class="nav-logo-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" rx="8" fill="#0c0b09"/>
+        <polygon points="32,8 44,28 52,28 38,40 43,56 32,46 21,56 26,40 12,28 20,28" fill="none" stroke="#8a9b6e" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="32" cy="32" r="4" fill="#8a9b6e"/>
+      </svg>
+      <div style="display:flex;flex-direction:column">
+        <span class="nav-logo-name">KATO</span>
+        <span class="nav-logo-sub">Recruitment Intelligence</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#problems">Why KATO</a></li>
+      <li><a href="#jobs">Open Roles</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact" class="nav-cta">Engage</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero">
+    <p class="hero-eyebrow reveal">Recruitment Intelligence &nbsp;·&nbsp; Free Until September 2026</p>
+    <h1 class="hero-title reveal">Hire<br><em>Now.</em></h1>
+    <p class="hero-quote reveal">"The best employees work out of passion, not for money."</p>
+    <p class="hero-sub reveal">KATO conducts your interviews. You receive the right candidate.</p>
+    <div class="hero-actions reveal"><a href="#contact" class="btn-primary">Contact</a></div>
+    <div class="free-ribbon reveal">✦ Completely free until September 2026</div>
+  </section>
+
+  <div class="ornament" role="presentation"><span class="ornament-sym">◆◆◆</span></div>
+
+  <section id="services">
+    <div class="section-inner">
+      <p class="section-label reveal">What We Do</p>
+      <h2 class="section-title reveal">Hiring, outsourced.</h2>
+      <p class="section-lead reveal">KATO conducts interviews on behalf of businesses, and after a full analysis of every candidate, it selects the right person for the role — so that you will have a trustworthy team and not strangers who are seeking personal profit.</p>
+      <div class="services-grid">
+        <div class="service-card reveal">
+          <div class="service-icon">◎</div>
+          <h3 class="service-title">Deep-Profile Interviews</h3>
+          <p class="service-desc">We conduct structured, professional interviews designed to reveal how a candidate truly thinks, adapts, and functions under real conditions — going beyond rehearsed answers to surface who they actually are.</p>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-icon">◈</div>
+          <h3 class="service-title">Candidate Analysis</h3>
+          <p class="service-desc">Every candidate receives a full psychological and situational assessment. You receive a clear written brief — personality, work patterns, workspace longevity estimate — not just a CV.</p>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-icon">◇</div>
+          <h3 class="service-title">Role Fit Matching</h3>
+          <p class="service-desc">We map the realities of your workplace against the candidate's actual life circumstances in reality. The goal is longevity: people who stay, grow, and contribute to the team collectively.</p>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-icon">◉</div>
+          <h3 class="service-title">Indifferent Nature as a Hiring Agency</h3>
+          <p class="service-desc">KATO has no stake in your internal politics. No internal bias, no social obligation, no malicious intent. Just an honest read of every candidate on behalf of your business.</p>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-icon">⬡</div>
+          <h3 class="service-title">Socio-Psychological Lens</h3>
+          <p class="service-desc">Most businesses lack training in sociopolitical and scientific psychological dynamics. During the hiring process, this makes them vulnerable to poor candidate choices. KATO applies these frameworks so that you don't have to.</p>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-icon">◌</div>
+          <h3 class="service-title">Specialty Roles — Co-Interviewer Policy</h3>
+          <p class="service-desc">For roles where domain expertise is critical — medical, engineering, software development, or any field that cannot be assessed by psychology alone — KATO operates under a co-interviewer model. The KATO interviewer assesses the candidate's human and psychological profile; a qualified specialist in the relevant field must also be present. This is both an ethical and legal requirement of the work, and KATO coordinates this from the start.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament" role="presentation"><span class="ornament-sym">◆◆◆</span></div>
+
+  <section id="problems">
+    <div class="section-inner">
+      <p class="section-label reveal">Why It Matters</p>
+      <h2 class="section-title reveal">Four problems<br>most businesses ignore.</h2>
+      <div class="problems-split">
+        <ul class="problem-list">
+          <li class="problem-item reveal">
+            <div class="problem-marker"></div>
+            <div class="problem-text">
+              <strong>Burnout Churn</strong>
+              <p>Workers get on an initial wave of energy, they later burn out and tend to either underperform or leave. The pattern is predictable but invisible in a standard interview. KATO identifies this before they start.</p>
+            </div>
+          </li>
+          <li class="problem-item reveal">
+            <div class="problem-marker"></div>
+            <div class="problem-text">
+              <strong>The Performance Problem</strong>
+              <p>Candidates tend to put on a total act due to fear of rejection. They show you who they want you to see. The reality often presents itself with time — and this harms the business.</p>
+            </div>
+          </li>
+          <li class="problem-item reveal">
+            <div class="problem-marker"></div>
+            <div class="problem-text">
+              <strong>The Knowledge Gap</strong>
+              <p>Businesses usually lack sociopolitical and scientific psychological understanding. During the hiring process, this makes them weak and prone to a bad choice of candidates.</p>
+            </div>
+          </li>
+          <li class="problem-item reveal">
+            <div class="problem-marker"></div>
+            <div class="problem-text">
+              <strong>Internal Bias</strong>
+              <p>The interviewer of a role can make a corrupt decision because of work environment reasons — personal dynamics, social pressure, and internal politics all distort the call.</p>
+            </div>
+          </li>
+        </ul>
+        <div class="solution-block reveal">
+          <blockquote>"KATO exists because the cost of a wrong hire is not only financial — it is communal. It is societal. A cost the people pay, largely invisible to the wrong individual."</blockquote>
+          <p>By fully outsourcing the interview and candidate assessment process to KATO, businesses remove every one of these variables from the equation. You don't sit in the room. You don't carry the bias. You save the time.</p>
+          <p>KATO is not a commercial startup. It is run by one person, built on the principle that every business needs and deserves high-quality hiring to keep itself healthy — with trustworthy employees who form a team that grows collectively, not individuals after personal gains. Until September 2026, services are completely free with no hidden costs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament" role="presentation"><span class="ornament-sym">◆◆◆</span></div>
+
+  <section id="jobs">
+    <div class="section-inner">
+      <p class="section-label reveal">Open Positions</p>
+      <h2 class="section-title reveal">Roles seeking<br>the right person.</h2>
+      <p class="section-lead reveal">These are positions that have been handed to KATO. We hope you find one you may like to apply to. KATO wants you to do what you love.</p>
+      <div id="jobs-list"></div>
+      <div class="jobs-disclaimer reveal">
+        <p><strong>Disclaimer &nbsp;—&nbsp;</strong> These positions are for illustration purposes only. KATO has not yet received any active positions to post here. The listings below are representative examples to give you an idea of how real positions will appear once client businesses begin sending them to us.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament" role="presentation"><span class="ornament-sym">◆◆◆</span></div>
+
+  <section id="about">
+    <div class="section-inner">
+      <div class="about-body" style="max-width:720px">
+        <p class="section-label reveal">About KATO</p>
+        <h2 class="section-title reveal">Named after KATO —<br>principles as high as itself.</h2>
+        <div class="reveal">
+          <p>KATO takes its name from a mountain in the northern part of Kurdistan (southern Türkiye) — a landmark that stands with history, known to those who know it. This spirit inherited the agency: no marketing, no corporate polish, no fake promises are needed.</p>
+          <p>This is a one person operation. It exists in order to provide value to local businesses and give them the tools to build more efficient, more honest hiring processes.</p>
+          <p>KATO's method is built on one conviction: the candidate sitting across from their potential employer might not be showing you who they truly are. They are showing you who they want you to see. Sadly, a typical corporate interviewer — who may also be biased in some form — has no significant chance of surviving a usual gaslighting attempt that has no real evil intent, but only fear as its roots.</p>
+          <p>It is a project for the communities. Completely free until September 2026. No strings attached, no hidden cost.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament" role="presentation"><span class="ornament-sym">◆◆◆</span></div>
+
+  <section id="contact">
+    <div class="section-inner">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <p class="section-label reveal">Get In Touch</p>
+          <h2 class="section-title reveal">Ready to level up<br>your hiring?</h2>
+          <p class="reveal">If you wish to level up your hiring operations, act now and contact us as soon as possible so that we can solve your problem by tomorrow.</p>
+          <div class="contact-note reveal">Please note — all services are currently operational within the Erbil city area only.</div>
+        </div>
+        <div class="reveal">
+          <form class="contact-form" id="contact-form" name="kato-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+            <input type="hidden" name="form-name" value="kato-contact" />
+            <p style="display:none"><label>Don't fill this: <input name="bot-field" /></label></p>
+            <div class="field-group">
+              <label for="f-name">Your Name</label>
+              <input type="text" id="f-name" name="name" placeholder="Full name" required />
+            </div>
+            <div class="field-group">
+              <label for="f-email">Email Address</label>
+              <input type="email" id="f-email" name="email" placeholder="you@email.com" required />
+            </div>
+            <div class="field-group">
+              <label for="f-message">Message</label>
+              <textarea id="f-message" name="message" placeholder="Tell us what you need — be as direct as you like." required></textarea>
+            </div>
+            <div id="form-msg"></div>
+            <button type="submit" class="btn-primary" id="form-submit">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer><p class="footer-copy">© 2026 KATO. All rights reserved.</p></footer>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+
+    const JOBS = [
+      {
+        title: 'Restaurant Manager', location: 'Erbil, Kurdistan Region', type: 'Full-time', sector: 'Hospitality & F&B', company: 'Dilman Restaurant Group',
+        details: ['Age: 26 – 42','Working hours: 10:00 AM – 10:00 PM, shift rotation','Minimum 3 years experience in a supervisory F&B role','Oversees daily operations, staff scheduling, and supplier coordination','Strong interpersonal and conflict-resolution skills required'],
+      },
+      {
+        title: 'Restaurant Captain (Head Waiter)', location: 'Erbil, Kurdistan Region', type: 'Full-time', sector: 'Hospitality & F&B', company: 'Dilman Restaurant Group',
+        details: ['Age: 22 – 38','Working hours: Split shift — 12:00 PM to 4:00 PM and 7:00 PM to 11:00 PM','Minimum 2 years front-of-house experience in a mid-to-high-end setting','Leads the service team on the floor, manages table flow and guest experience','Presentable, calm under pressure, and communicates clearly in Arabic or Kurdish'],
+      },
+      {
+        title: 'Hypermarket Floor Manager', location: 'Erbil, Kurdistan Region', type: 'Full-time', sector: 'Retail', company: 'Shar City Hypermarket',
+        details: ['Age: 28 – 45','Working hours: 9:00 AM – 6:00 PM, six days per week','Minimum 3 years in retail operations or team leadership','Manages floor staff, stock rotation, section organisation, and daily reporting','The role requires reliability and a long-term mindset — not a short-term fit'],
+      },
+    ];
+
+    function initConstellation() {
+      const canvas = document.getElementById('constellation-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W, H, lines = [], offset = 0;
+      const SPEED = 0.14, BAND_COUNT = 20, COL = '138,155,110';
+
+      function buildLines() {
+        lines = [];
+        const gap = H / BAND_COUNT;
+        for (let i = 0; i < BAND_COUNT * 2; i++) {
+          const pts = [];
+          for (let s = 0; s <= 10; s++) pts.push((Math.random() - 0.5) * gap * 0.5);
+          lines.push({ baseY: i * gap, pts, opacity: 0.04 + Math.random() * 0.05 });
+        }
+      }
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        buildLines();
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        offset = (offset + SPEED) % (H / BAND_COUNT);
+        for (const ln of lines) {
+          const y = ((ln.baseY - offset) % (H * 2) + H * 2) % (H * 2) - H * 0.4;
+          if (y < -80 || y > H + 80) continue;
+          ctx.beginPath();
+          const segW = W / 10;
+          ctx.moveTo(0, y + ln.pts[0]);
+          for (let i = 1; i <= 10; i++) {
+            const px = (i - 1) * segW, cx = px + segW / 2, nx = i * segW;
+            ctx.bezierCurveTo(cx, y + ln.pts[i - 1], cx, y + ln.pts[Math.min(i, 10)], nx, y + ln.pts[Math.min(i, 10)]);
+          }
+          ctx.strokeStyle = `rgba(${COL},${ln.opacity})`;
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+        }
+        const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, H * 0.9);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, 'rgba(12,11,9,0.5)');
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    function initNav() {
+      const nav = document.getElementById('navbar');
+      if (!nav) return;
+      window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 40));
+    }
+
+    function initSmoothScroll() {
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+          const target = document.querySelector(a.getAttribute('href'));
+          if (!target) return;
+          e.preventDefault();
+          window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function initScrollReveal() {
+      const els = document.querySelectorAll('.reveal');
+      if (!els.length) return;
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('visible'); obs.unobserve(en.target); } });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      els.forEach(el => obs.observe(el));
+    }
+
+    function initJobs() {
+      const list = document.getElementById('jobs-list');
+      if (!list) return;
+      list.innerHTML = JOBS.map(j => `
+        <div class="job-card reveal">
+          <div class="job-meta">
+            <h3 class="job-title">${j.title}</h3>
+            <div class="job-tags">
+              <span class="job-tag">${j.location}</span>
+              <span class="job-tag muted">${j.type}</span>
+              <span class="job-tag muted">${j.sector}</span>
+              <span class="job-tag muted">${j.company}</span>
+            </div>
+            <div class="job-desc"><ul>${j.details.map(d => `<li>${d}</li>`).join('')}</ul></div>
+          </div>
+          <div class="job-apply"><a href="#contact" class="btn-ghost">Apply via KATO</a></div>
+        </div>`).join('');
+    }
+
+    function initContactForm() {
+      const form = document.getElementById('contact-form');
+      const msg  = document.getElementById('form-msg');
+      const btn  = document.getElementById('form-submit');
+      if (!form || !msg || !btn) return;
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        btn.disabled = true; btn.textContent = 'Sending…'; msg.className = ''; msg.style.display = 'none';
+        try {
+          const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
+          if (res.ok) { msg.className = 'success'; msg.textContent = '✦ Message received. You will hear back personally — no automated replies.'; form.reset(); }
+          else throw new Error();
+        } catch { msg.className = 'error'; msg.textContent = 'Something went wrong. Please try again or reach out directly.'; }
+        finally { btn.disabled = false; btn.textContent = 'Send Message'; }
+      });
+    }
+
+    initConstellation(); initNav(); initSmoothScroll(); initJobs(); initScrollReveal(); initContactForm();
+  });
+  </script>
+</body>
+</html>
